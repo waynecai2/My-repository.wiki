@@ -42,6 +42,21 @@ def grad_loss(f, W):
         it.iternext()
 #    W_new = W - derive
     return derive
-    
-    
-df = grad_loss(Wriper, W)
+
+def calculus_loss(x, y, W):
+#Only for cross-entropy loss
+    margin = W.dot(x.T)
+    margin -= np.max(margin)
+    y_hat = -np.log(np.exp(margin)/np.sum(np.exp(margin), axis = 0))
+    y_mat = np.zeros(y_hat.shape)
+    y_mat[y,np.arange(10000)] = 1
+    loss = y_hat - y_mat
+    return loss
+
+
+
+#df = grad_loss(Wriper, W)
+df = calculus_loss(x, y, W)
+
+lamda = 0.001
+W_new = W - lamda*df
