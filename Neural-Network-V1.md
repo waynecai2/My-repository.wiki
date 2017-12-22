@@ -8,8 +8,8 @@ label = data[b'labels']
 batch_size = 100
 
 W = {}
-W['W1'] = np.random.randn(10, 3072)/np.square(3072)
-W['W2'] = np.random.randn(10, 10)/np.square(3072)
+W['W1'] = np.random.randn(1000, 3072)/np.square(3072)
+W['W2'] = np.random.randn(10, 1000)/np.square(3072)
 
 def forward_pass(W,x):
     A = {}
@@ -43,7 +43,7 @@ def Backword(OP, A, W, x, y):
     da1da2 = W['W2']
     da2dw2 = (A['A1']*(1 - A['A1']))
     dw2 = np.outer(dyhat * dyhatda1, da1w2)
-    dw1 = np.outer((((np.dot(da1da2.T, dyhat * dyhatda1))) * da2dw2).reshape(10,1), x)
+    dw1 = np.outer((((np.dot(da1da2.T, dyhat * dyhatda1))) * da2dw2).reshape(W['W2'].shape[1],1), x)
     
     return dw2, dw1
 
@@ -79,7 +79,7 @@ x = np.subtract(x, np.mean(x), casting='unsafe') ##Normlize data
 y = label[0:batch_size]
 lr = 0.005
 
-for j in range(1000):
+for j in range(100):
     loss = update_mini_batch(lr, W)
     print('iter %d, loss = %f' %(j, loss))
 
