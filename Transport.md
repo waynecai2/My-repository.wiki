@@ -6,13 +6,14 @@ import matplotlib.pyplot as plt
 hidden_size = 100 # size of hidden layer of neurons
 seq_length = 25 # number of steps to unroll the RNN for
 learning_rate = 1e-1
+step_size = 5
 
 # model parameters
-Wxh = np.random.randn(hidden_size, vocab_size)*0.01 # input to hidden
+Wxh = np.random.randn(hidden_size, step_size)*0.01 # input to hidden
 Whh = np.random.randn(hidden_size, hidden_size)*0.01 # hidden to hidden
-Why = np.random.randn(vocab_size, hidden_size)*0.01 # hidden to output
+Why = np.random.randn(step_size, hidden_size)*0.01 # hidden to output
 bh = np.zeros((hidden_size, 1)) # hidden bias
-by = np.zeros((vocab_size, 1)) # output bias
+by = np.zeros((step_size, 1)) # output bias
 
 
 def unpickle(file):
@@ -61,6 +62,25 @@ def lossFun(inputs, targets, hprev):
   hprev is Hx1 array of initial hidden state
   returns the loss, gradients on model parameters, and last hidden state
   """
+  #forward pass
+  xs, hs, ys, ps = {}, {}, {}, {}
+  hs[-1] = np.copy(hprev)
+  loss = 0
+  for t in range(inputs.shape[1] - step_size + 1):
+      print(t)
+      xs[t] = inputs[:, t : (t + step_size)]
+      hs[t] = np.tanh(np.dot(Wxh, xs[t].T) + np.dot(Whh, hs[t-1]) + bh)
+      ys[t] = np.dot(Why, hs[t]) + by
+
+  
+  #backword pass
+  dscore = 2 * (targets.T - ys)
+  for i in range(len(inputs)):
+      
+  
+  
+  
+  
   xs, hs, ys, ps = {}, {}, {}, {}
   hs[-1] = np.copy(hprev)
   loss = 0
@@ -119,8 +139,8 @@ while True:
   if p+seq_length+1 >= len(data) or n == 0: 
     hprev = np.zeros((hidden_size,1)) # reset RNN memory
     p = 0 # go from start of data
-  inputs = data[p:p+seq_length]
-  targets = data[p+1:p+seq_length+1]
+  inputs = data[:, p:p+seq_length]
+  targets = data[:, p+1:p+seq_length+1]
 
   # sample from the model now and then
   if n % 100 == 0:
